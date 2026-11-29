@@ -116,13 +116,23 @@ async function fetchGames(leagueId, rosterMeta, playoffWeekStart) {
     for (const pair of byMatchupId.values()) {
       if (pair.length !== 2) continue; // skip byes / malformed groups
       const [m1, m2] = pair;
+      const scoreA = Number((m1.points || 0).toFixed(2));
+      const scoreB = Number((m2.points || 0).toFixed(2));
+      // Sleeper pre-generates matchup pairings for the entire season before
+      // it's played, so a future (or not-yet-started) week shows up here
+      // too -- just with 0 points on both sides. A real matchup scoring
+      // exactly 0.00-0.00 essentially never happens (some player always
+      // scores something), so this is a reliable "hasn't been played yet"
+      // signal. Skipping it here, rather than filtering it out later, keeps
+      // every downstream record/streak/head-to-head computation clean.
+      if (scoreA === 0 && scoreB === 0) continue;
       const meta1 = rosterMeta.get(m1.roster_id);
       const meta2 = rosterMeta.get(m2.roster_id);
       games.push({
         week,
         isPlayoff: playoffWeekStart ? week >= playoffWeekStart : false,
-        teamA: { ownerId: meta1?.ownerId ?? null, teamName: meta1?.teamName ?? "Unknown", score: Number((m1.points || 0).toFixed(2)) },
-        teamB: { ownerId: meta2?.ownerId ?? null, teamName: meta2?.teamName ?? "Unknown", score: Number((m2.points || 0).toFixed(2)) },
+        teamA: { ownerId: meta1?.ownerId ?? null, teamName: meta1?.teamName ?? "Unknown", score: scoreA },
+        teamB: { ownerId: meta2?.ownerId ?? null, teamName: meta2?.teamName ?? "Unknown", score: scoreB },
       });
     }
   }
