@@ -248,49 +248,45 @@ API each time the fetch script runs:
   to the upcoming season.
 
 **Keepers have no equivalent in Sleeper's API** — most leagues track keeper
-rules and costs outside the platform, so this one's entirely manual. Edit the
-`draftCentral.keepers` array directly in `data/league-data.json` (the fetch
-script never touches it, so it survives every auto-update):
+rules and costs outside the platform, so this one's entirely manual. Edit
+**`data/keepers.csv`** directly — a plain CSV, not part of `league-data.json`
+(same reasoning as `constitution.md`: this needs frequent hand-editing, so it
+lives as its own simple file instead of being buried in a big JSON blob).
+Neither the Sleeper fetch script nor the Excel importer ever touches it.
 
-```json
-{
-  "draftCentral": {
-    "keepers": [
-      { "ownerId": "p1", "playerName": "...", "round": 4, "notes": "" }
-    ]
-  }
-}
+```csv
+year,ownerId,playerName,round,notes
+2026,p1,George Pickens,5,
+2026,p2,Jonathan Taylor,1,
 ```
 
-`ownerId` should match the `personId` you used in `data/manager-map.json` so
-the keeper links to the right manager's profile. `round` is the draft round
-the keeper costs (per the "forfeit the pick one round earlier" rule in the
-Constitution). `notes` is optional — drop the field entirely, or leave it
-`""`, if there's nothing to add.
+- `year` — the season this keeper applies to. **Always required.**
+- `ownerId` — the manager's `personId` from `data/manager-map.json`, so the
+  keeper links to the right profile.
+- `playerName` — free text.
+- `round` — the draft round the keeper costs (per the "forfeit the pick one
+  round earlier" rule in the Constitution).
+- `notes` — optional, leave the field blank if there's nothing to add.
 
-You don't need a `teamName` field — the page looks that up live from
+You don't need a `teamName` column — the page looks that up live from
 `ownerId` the same way every other page does, so it always shows that
 manager's current Sleeper team name instead of whatever was true when you
-typed the entry in.
+typed the row in.
+
+GitHub renders/edits `.csv` files as a simple spreadsheet-style table in its
+web UI (pencil icon), so adding a row doesn't mean hand-typing commas in a
+plain text box.
 
 ### Keeping past years' keepers around
 
-Each keeper entry also takes an optional `"year"` field. Leave it off and
-it's assumed to belong to whatever the current draft's year is
-(`draftCentral.year`) — so nothing needs to change on entries you've
-already typed in. The Keepers card on Draft Central always shows only the
-current year's keepers either way.
-
-The reason to bother tagging a year at all: the **Draft Boards** grid above
-it cross-references this same list (matching on `ownerId` + player name) to
-highlight kept players in green on whichever board you're looking at — but
-only for years it has an entry for. So when a new season's draft happens
-and you're about to replace this list with the new year's keepers, **don't
-delete the old entries** — add `"year": 2025` (or whichever year they were)
-to the old ones first, then add the new year's entries without a `year`
-field (or with the new year, either works). That way last year's draft
-board keeps showing its keepers highlighted, and so will every year after,
-going forward.
+**Never delete old rows when a new season's keepers go in — just add new
+rows for the new year.** The Keepers card on Draft Central only ever shows
+the *current* draft's year (`draftCentral.year`), but the **Draft Boards**
+grid above it cross-references this whole file (matching on `ownerId` +
+player name) to highlight kept players in green on whichever year's board
+you're looking at. Keep every year's rows in the file and every year's
+board keeps its keepers highlighted; delete old rows and that year's
+highlighting disappears along with them.
 
 ## League Constitution
 
