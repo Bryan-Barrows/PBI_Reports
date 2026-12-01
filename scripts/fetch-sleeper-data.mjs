@@ -24,7 +24,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { computeAggregates, computeWeekAwards } from "./lib/aggregate.mjs";
+import { computeAggregates, computeWeekAwards, computeCareerStandings, computeRecords } from "./lib/aggregate.mjs";
 import {
   loadManagerMap,
   resolveBySleeperIdentity,
@@ -456,6 +456,18 @@ async function main() {
   const currentSeason = seasons.find((s) => s.leagueId === startLeagueId);
   const logoPath = await downloadLeagueLogo(currentSeason?.avatar);
 
+  // Records page shows a "this season" section above the all-time one —
+  // same categories (most/fewest points, biggest blowout, closest game,
+  // longest win streak), just scoped to the current season's own games
+  // instead of the whole league's history. Re-running computeRecords with
+  // a single-season array does exactly that for free. Look the season back
+  // up in allSeasons (rather than using `currentSeason` directly) so it
+  // picks up the post-merge, name-normalized version.
+  const currentSeasonMerged = currentSeason ? allSeasons.find((s) => s.year === currentSeason.year) : null;
+  const currentSeasonRecords = currentSeasonMerged
+    ? { year: currentSeasonMerged.year, ...computeRecords([currentSeasonMerged], computeCareerStandings(allSeasons)) }
+    : null;
+
   // Weekly awards (most/fewest points, biggest margin, top individual
   // player performance) for the most recently completed week of the
   // current season. Never fatal if any part of this fails — we just fall
@@ -505,6 +517,7 @@ async function main() {
     weeklyAwards: weeklyAwards || existing.weeklyAwards || null,
     draftCentral,
     allTime,
+    currentSeasonRecords,
     notes: existing.notes || [],
   };
 
