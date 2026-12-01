@@ -273,6 +273,25 @@ You don't need a `teamName` field — the page looks that up live from
 manager's current Sleeper team name instead of whatever was true when you
 typed the entry in.
 
+### Keeping past years' keepers around
+
+Each keeper entry also takes an optional `"year"` field. Leave it off and
+it's assumed to belong to whatever the current draft's year is
+(`draftCentral.year`) — so nothing needs to change on entries you've
+already typed in. The Keepers card on Draft Central always shows only the
+current year's keepers either way.
+
+The reason to bother tagging a year at all: the **Draft Boards** grid above
+it cross-references this same list (matching on `ownerId` + player name) to
+highlight kept players in green on whichever board you're looking at — but
+only for years it has an entry for. So when a new season's draft happens
+and you're about to replace this list with the new year's keepers, **don't
+delete the old entries** — add `"year": 2025` (or whichever year they were)
+to the old ones first, then add the new year's entries without a `year`
+field (or with the new year, either works). That way last year's draft
+board keeps showing its keepers highlighted, and so will every year after,
+going forward.
+
 ## League Constitution
 
 The full rules document lives at **`data/constitution.md`** — a plain

@@ -78,7 +78,13 @@
         );
       }
 
-      const keepers = dc.keepers || [];
+      // An entry with no year tag is assumed to belong to the current draft
+      // (dc.year) -- keeps every existing untagged keeper list working with
+      // no migration needed. Tag older entries with an explicit "year" to
+      // keep their history around instead of overwriting them each season
+      // (see buildDraftBoardCard, which uses that history to highlight past
+      // draft boards too).
+      const keepers = (dc.keepers || []).filter((k) => (k.year ?? dc.year) === dc.year);
       content.appendChild(
         el("div", { class: "card" }, [
           el("h2", {}, "Keepers"),
@@ -126,20 +132,25 @@
       seasonsWithBoards.map((s) => el("option", { value: String(s.year) }, String(s.year)))
     );
 
-    // Keepers are tracked purely by hand (draftCentral.keepers) and only for
-    // whichever draft is currently upcoming/just happened (draftCentral.year)
-    // -- there's no historical keeper list for older years, so only that one
-    // board gets cross-referenced and highlighted.
-    const keeperYear = data.draftCentral?.year ?? null;
-    const keeperKeys = new Set(
-      (data.draftCentral?.keepers || []).map((k) => keeperKey(k.ownerId, k.playerName))
-    );
+    // Keepers are tracked purely by hand (draftCentral.keepers). An entry
+    // with no explicit "year" belongs to the current draft (draftCentral.year);
+    // tagging older entries with their actual year keeps them around for
+    // highlighting past draft boards too, instead of only ever the current one.
+    const currentDraftYear = data.draftCentral?.year ?? null;
+    const keeperKeysByYear = new Map();
+    for (const k of data.draftCentral?.keepers || []) {
+      const year = k.year ?? currentDraftYear;
+      if (year == null) continue;
+      if (!keeperKeysByYear.has(year)) keeperKeysByYear.set(year, new Set());
+      keeperKeysByYear.get(year).add(keeperKey(k.ownerId, k.playerName));
+    }
 
     const legend = el("p", { class: "site-subtitle" }, "");
 
     function renderBoard(year) {
       const season = seasonsWithBoards.find((s) => s.year === Number(year));
-      const appliesHere = season.year === keeperYear && keeperKeys.size > 0;
+      const keeperKeys = keeperKeysByYear.get(season.year);
+      const appliesHere = keeperKeys && keeperKeys.size > 0;
       gridContainer.innerHTML = "";
       gridContainer.appendChild(buildDraftBoardGrid(season.draftBoard, appliesHere ? keeperKeys : null));
       legend.textContent = appliesHere ? "🔒 green = kept player" : "";
