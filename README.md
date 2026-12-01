@@ -255,14 +255,20 @@ lives as its own simple file instead of being buried in a big JSON blob).
 Neither the Sleeper fetch script nor the Excel importer ever touches it.
 
 ```csv
-year,ownerId,playerName,round,notes
-2026,p1,George Pickens,5,
-2026,p2,Jonathan Taylor,1,
+year,ownerId,ownerName,playerName,round,notes
+2026,p1,Bryan,George Pickens,5,
+2026,p2,Brendan,Jonathan Taylor,1,
 ```
 
 - `year` — the season this keeper applies to. **Always required.**
-- `ownerId` — the manager's `personId` from `data/manager-map.json`, so the
-  keeper links to the right profile.
+- `ownerId` — the manager's `personId` from `data/manager-map.json`. **This
+  is the one that actually matters** — it's what links the row to the right
+  manager and powers the draft-board highlighting.
+- `ownerName` — purely a human-readable label so you don't have to
+  cross-reference `manager-map.json` while editing. Nothing on the site
+  reads this column; only `ownerId` does. Column order doesn't matter (it's
+  matched by name, not position), so feel free to add, remove, or reorder
+  columns like this one.
 - `playerName` — free text.
 - `round` — the draft round the keeper costs (per the "forfeit the pick one
   round earlier" rule in the Constitution).
